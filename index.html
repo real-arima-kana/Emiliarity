@@ -993,6 +993,7 @@ body{color:var(--ink)!important}
 }
 .overlay-settings .font-preview-option:active{background:rgba(255,255,255,.23)}
 
+.overlay-settings .font-preview-option,.overlay-settings #fontPickerToggle{font-family:var(--preview-font,var(--app-font))!important}
   </style>
 </head>
 <body>
@@ -1944,13 +1945,13 @@ body{color:var(--ink)!important}
       const updateFontPicker=()=>{
         const opt=fontSelect.selectedOptions[0];
         fontToggle.textContent=opt?.textContent||'System';
-        fontToggle.style.fontFamily=fontFamilies[fontSelect.value]||fontFamilies.system;
+        fontToggle.style.setProperty('--preview-font',fontFamilies[fontSelect.value]||fontFamilies.system);
         for(const row of fontList.children)row.setAttribute('aria-pressed',String(row.dataset.font===fontSelect.value));
       };
       for(const opt of fontSelect.options){
         const row=document.createElement('button');
         row.type='button';row.className='font-preview-option';row.dataset.font=opt.value;
-        row.style.fontFamily=fontFamilies[opt.value]||fontFamilies.system;
+        row.style.setProperty('--preview-font',fontFamilies[opt.value]||fontFamilies.system);
         row.textContent=opt.textContent;
         row.setAttribute('aria-label','Use '+opt.textContent+' font');
         row.onclick=()=>{
