@@ -938,6 +938,61 @@ body{color:var(--ink)!important}
 .task:not(.bubble-ghost){-webkit-tap-highlight-color:transparent}
 .task:not(.bubble-ghost):active{transform:none!important}
 
+
+/* v2.8: deliberate hold feedback, without the brief-tap flash */
+.task.holding{
+  animation:taskHoldCharge .315s cubic-bezier(.18,.75,.2,1) both!important;
+  transform-origin:center!important;
+  z-index:2;
+}
+.task.holding .progress{
+  display:block!important;
+  opacity:1!important;
+  background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.36),rgba(255,255,255,.13))!important;
+  animation:taskHoldFill .315s linear forwards!important;
+}
+.task.holding::after{opacity:0!important;animation:none!important}
+@keyframes taskHoldCharge{
+  0%{transform:scale(1);filter:brightness(1)}
+  65%{transform:scale(1.035);filter:brightness(1.13)}
+  100%{transform:scale(1.055);filter:brightness(1.23)}
+}
+@keyframes taskHoldFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes satisfyingBubblePop{
+  0%{opacity:1;transform:scale(1.055)}
+  32%{opacity:1;transform:scale(1.15)}
+  57%{opacity:.96;transform:scale(1.23)}
+  76%{opacity:.55;transform:scale(1.32)}
+  100%{opacity:0;transform:scale(.65)}
+}
+.bubble-ghost{animation:satisfyingBubblePop .34s cubic-bezier(.16,.86,.3,1) both!important}
+.no-motion .task.holding{animation:none!important}
+.no-motion .task.holding .progress{animation:none!important}
+
+/* Typeface choices render in their actual fonts rather than the native select font. */
+.overlay-settings .font-setting{align-items:flex-start!important}
+.overlay-settings .font-picker{width:min(100%,262px);min-width:0}
+.overlay-settings #fontPickerToggle{
+  width:100%;text-align:left;min-height:43px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.085);border-radius:14px;padding:10px 15px;
+  font-size:15px;letter-spacing:.015em;color:var(--ink);box-shadow:none;
+}
+.overlay-settings .font-preview-list{
+  margin-top:7px;max-height:250px;overflow:auto;overscroll-behavior:contain;
+  padding:4px;background:rgba(8,7,20,.19);
+  border:1px solid rgba(255,255,255,.16);border-radius:16px;
+  scrollbar-width:thin;
+}
+.overlay-settings .font-preview-option{
+  display:block;width:100%;border:0;border-radius:11px;text-align:left;
+  padding:11px 13px;margin:0;background:transparent;color:var(--ink);
+  font-size:16px;line-height:1.4;letter-spacing:.005em;box-shadow:none;
+}
+.overlay-settings .font-preview-option[aria-pressed="true"]{
+  background:rgba(255,255,255,.17);outline:1px solid rgba(255,255,255,.28);
+}
+.overlay-settings .font-preview-option:active{background:rgba(255,255,255,.23)}
+
   </style>
 </head>
 <body>
@@ -1075,6 +1130,35 @@ body{color:var(--ink)!important}
       save();
     }
 
+    const fontFamilies={
+      system:'system-ui,-apple-system,Roboto,sans-serif',
+      inter:'Inter,system-ui,Roboto,sans-serif',
+      rounded:'ui-rounded,"Arial Rounded MT Bold","sans-serif-rounded",system-ui,sans-serif',
+      clean:'Arial,Roboto,Helvetica,sans-serif',
+      modern:'"Helvetica Neue",Arial,Roboto,sans-serif',
+      geometric:'"Century Gothic","Trebuchet MS",system-ui,sans-serif',
+      humanist:'"Trebuchet MS","Segoe UI",system-ui,sans-serif',
+      condensed:'"Roboto Condensed","sans-serif-condensed",Roboto,sans-serif',
+      light:'"Roboto Light","sans-serif-light",system-ui,sans-serif',
+      serif:'Georgia,"Noto Serif",serif',
+      editorial:'"Times New Roman","Noto Serif",serif',
+      mono:'"Roboto Mono","SFMono-Regular",monospace',
+      manrope:'"Manrope",system-ui,Roboto,sans-serif',
+      jakarta:'"Plus Jakarta Sans",system-ui,Roboto,sans-serif',
+      dm:'"DM Sans",system-ui,Roboto,sans-serif',
+      outfit:'"Outfit",system-ui,Roboto,sans-serif',
+      sora:'"Sora",system-ui,Roboto,sans-serif',
+      urbanist:'"Urbanist",system-ui,Roboto,sans-serif',
+      space:'"Space Grotesk",system-ui,Roboto,sans-serif',
+      work:'"Work Sans",system-ui,Roboto,sans-serif',
+      geist:'"Geist",system-ui,Roboto,sans-serif',
+      instrument:'"Instrument Sans",system-ui,Roboto,sans-serif',
+      figtree:'"Figtree",system-ui,Roboto,sans-serif',
+      onest:'"Onest",system-ui,Roboto,sans-serif',
+      albert:'"Albert Sans",system-ui,Roboto,sans-serif',
+      lexend:'"Lexend",system-ui,Roboto,sans-serif'
+    };
+
     function theme(){
       const palettes = {
         iridescent:['#f4bfd8','#9fe5f4','#d8bef6','#ffc4db','#958eb8','#746d99','#8183b1'],
@@ -1106,34 +1190,7 @@ body{color:var(--ink)!important}
       document.documentElement.style.setProperty('--menu-c',menuColors[2]);
 
       document.documentElement.style.setProperty('--menu-input', light ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.14)');
-      const fontFamilies={
-        system:'system-ui,-apple-system,Roboto,sans-serif',
-        inter:'Inter,system-ui,Roboto,sans-serif',
-        rounded:'ui-rounded,"Arial Rounded MT Bold","sans-serif-rounded",system-ui,sans-serif',
-        clean:'Arial,Roboto,Helvetica,sans-serif',
-        modern:'"Helvetica Neue",Arial,Roboto,sans-serif',
-        geometric:'"Century Gothic","Trebuchet MS",system-ui,sans-serif',
-        humanist:'"Trebuchet MS","Segoe UI",system-ui,sans-serif',
-        condensed:'"Roboto Condensed","sans-serif-condensed",Roboto,sans-serif',
-        light:'"Roboto Light","sans-serif-light",system-ui,sans-serif',
-        serif:'Georgia,"Noto Serif",serif',
-        editorial:'"Times New Roman","Noto Serif",serif',
-        mono:'"Roboto Mono","SFMono-Regular",monospace',
-        manrope:'"Manrope",system-ui,Roboto,sans-serif',
-        jakarta:'"Plus Jakarta Sans",system-ui,Roboto,sans-serif',
-        dm:'"DM Sans",system-ui,Roboto,sans-serif',
-        outfit:'"Outfit",system-ui,Roboto,sans-serif',
-        sora:'"Sora",system-ui,Roboto,sans-serif',
-        urbanist:'"Urbanist",system-ui,Roboto,sans-serif',
-        space:'"Space Grotesk",system-ui,Roboto,sans-serif',
-        work:'"Work Sans",system-ui,Roboto,sans-serif',
-        geist:'"Geist",system-ui,Roboto,sans-serif',
-        instrument:'"Instrument Sans",system-ui,Roboto,sans-serif',
-        figtree:'"Figtree",system-ui,Roboto,sans-serif',
-        onest:'"Onest",system-ui,Roboto,sans-serif',
-        albert:'"Albert Sans",system-ui,Roboto,sans-serif',
-        lexend:'"Lexend",system-ui,Roboto,sans-serif'
-      };
+
       document.documentElement.style.setProperty('--app-font',fontFamilies[data.settings.font]||fontFamilies.system);
       const ink=data.settings.inkMode==='white'?'#fff':data.settings.inkMode==='black'?'#000':light?'#000':'#fff';
       document.documentElement.style.setProperty('--ink',ink);
@@ -1460,13 +1517,20 @@ body{color:var(--ink)!important}
 
     function taskHold(el, id){
       // One reliable pointer path for mouse, pen and touch; scrolling never opens a task.
-      let press=null, timer=null, swallowClickUntil=0;
-      const reset=()=>{clearTimeout(timer);timer=null;el.classList.remove('holding');};
+      let press=null, timer=null, chargeTimer=null, swallowClickUntil=0;
+      const reset=()=>{
+        clearTimeout(timer);clearTimeout(chargeTimer);
+        timer=null;chargeTimer=null;
+        el.classList.remove('holding');
+      };
       el.addEventListener('pointerdown',e=>{
         if(modal || (e.pointerType==='mouse' && e.button!==0))return;
         reset();
         press={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,finished:false};
-        // No transient shake for a short hold; only a completed hold pops.
+        // Short taps remain quiet; a deliberate hold gently charges before popping.
+        chargeTimer=setTimeout(()=>{
+          if(press&&!press.moved&&!press.finished)el.classList.add('holding');
+        },235);
         timer=setTimeout(()=>{
           if(!press||press.moved||press.finished)return;
           press.finished=true;
@@ -1474,7 +1538,7 @@ body{color:var(--ink)!important}
           suppressClickUntil=Date.now()+160;
           reset();
           finish(id,el);
-        },510);
+        },550);
       });
       el.addEventListener('pointermove',e=>{
         if(!press||press.id!==e.pointerId)return;
@@ -1788,7 +1852,7 @@ body{color:var(--ink)!important}
         <div class="setting"><span>Gradient over photo</span><input id="gradientOpacity" type="range" min="0" max="100"></div>
         <div class="setting"><span>Background image blur</span><input id="backgroundBlur" type="range" min="0" max="32" step="1"></div>
         <label>Typography</label>
-        <div class="setting"><span>Font</span><select id="fontSelect" aria-label="App font">
+        <div class="setting font-setting"><span>Font</span><div class="font-picker"><button type="button" id="fontPickerToggle" aria-expanded="false" aria-controls="fontPreviewList"></button><div id="fontPreviewList" class="font-preview-list" hidden></div><select id="fontSelect" aria-label="App font" hidden>
           <option value="system">System</option><option value="inter">Inter style</option><option value="rounded">Rounded</option>
           <option value="clean">Arial</option><option value="modern">Helvetica</option><option value="geometric">Geometric</option>
           <option value="humanist">Humanist</option><option value="condensed">Condensed</option><option value="light">Light</option>
@@ -1799,7 +1863,7 @@ body{color:var(--ink)!important}
           <option value="figtree">Figtree</option><option value="onest">Onest</option>
           <option value="albert">Albert Sans</option><option value="lexend">Lexend</option>
           <option value="serif">Georgia</option><option value="editorial">Editorial serif</option><option value="mono">Monospace</option>
-        </select></div>
+        </select></div></div>
         <div class="setting"><span>Text</span><select id="inkSelect" aria-label="Text colour"><option value="auto">Automatic</option><option value="white">White</option><option value="black">Black</option></select></div>
         <div class="setting"><span>Heap decay</span><select id="heapDecayDays" aria-label="Permanently remove completed tasks after"><option value="1">1 day</option><option value="3">3 days</option><option value="7">1 week</option><option value="14">2 weeks</option><option value="30">30 days</option><option value="0">Never</option></select></div>
         <div class="actions"><button id="resetBackground">Reset background</button></div>
@@ -1874,8 +1938,33 @@ body{color:var(--ink)!important}
         };
       });
       toggleCustom();
-      $('fontSelect').value=data.settings.font||'system';
-      $('fontSelect').onchange=e=>{data.settings.font=e.target.value;save();theme()};
+      const fontSelect=$('fontSelect'), fontToggle=$('fontPickerToggle'), fontList=$('fontPreviewList');
+      fontSelect.value=fontFamilies[data.settings.font]?data.settings.font:'system';
+      const closeFontList=()=>{fontList.hidden=true;fontToggle.setAttribute('aria-expanded','false');};
+      const updateFontPicker=()=>{
+        const opt=fontSelect.selectedOptions[0];
+        fontToggle.textContent=opt?.textContent||'System';
+        fontToggle.style.fontFamily=fontFamilies[fontSelect.value]||fontFamilies.system;
+        for(const row of fontList.children)row.setAttribute('aria-pressed',String(row.dataset.font===fontSelect.value));
+      };
+      for(const opt of fontSelect.options){
+        const row=document.createElement('button');
+        row.type='button';row.className='font-preview-option';row.dataset.font=opt.value;
+        row.style.fontFamily=fontFamilies[opt.value]||fontFamilies.system;
+        row.textContent=opt.textContent;
+        row.setAttribute('aria-label','Use '+opt.textContent+' font');
+        row.onclick=()=>{
+          fontSelect.value=opt.value;
+          data.settings.font=opt.value;save();theme();updateFontPicker();closeFontList();feedback();
+        };
+        fontList.append(row);
+      }
+      fontToggle.onclick=()=>{
+        fontList.hidden=!fontList.hidden;
+        fontToggle.setAttribute('aria-expanded',String(!fontList.hidden));
+        if(!fontList.hidden)fontList.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'});
+      };
+      updateFontPicker();
       $('inkSelect').value=data.settings.inkMode||'auto';
       $('inkSelect').onchange=e=>{data.settings.inkMode=e.target.value;save();theme()};
       $('backup').onclick=exportBackup;
